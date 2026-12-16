@@ -61,7 +61,7 @@ data class Customer(
     val transactions: List<Transaction> = emptyList()
 ) {
     val netBalance: Double
-        get() = transactions.sumOf { if (!it.isReceipt) it.amount else -it.amount }
+        get() = transactions.sumOf { tx -> if (!tx.isReceipt) tx.amount else -tx.amount }
 }
 
 class MainActivity : ComponentActivity() {
@@ -96,7 +96,7 @@ fun KhataProApp() {
         saveCustomers(context, newList)
     }
 
-    val selectedCustomer = customers.find { it.id == selectedCustomerId }
+    val selectedCustomer = customers.find { cust -> cust.id == selectedCustomerId }
 
     if (selectedCustomer != null) {
         CustomerDetailScreen(
@@ -110,29 +110,29 @@ fun KhataProApp() {
                     note = note,
                     date = sdf.format(Date())
                 )
-                val updated = customers.map {
-                    if (it.id == selectedCustomer.id) {
-                        it.copy(transactions = listOf(newTx) + it.transactions)
-                    } else it
+                val updated = customers.map { cust ->
+                    if (cust.id == selectedCustomer.id) {
+                        cust.copy(transactions = listOf(newTx) + cust.transactions)
+                    } else cust
                 }
                 updateCustomers(updated)
             },
             onDeleteCustomer = {
-                updateCustomers(customers.filter { it.id != selectedCustomer.id })
+                updateCustomers(customers.filter { cust -> cust.id != selectedCustomer.id })
                 selectedCustomerId = null
             }
         )
     } else {
-        val totalGet = customers.filter { it.netBalance > 0 }.sumOf { it.netBalance }
-        val totalGive = customers.filter { it.netBalance < 0 }.sumOf { -it.netBalance }
+        val totalGet = customers.filter { cust -> cust.netBalance > 0 }.sumOf { cust -> cust.netBalance }
+        val totalGive = customers.filter { cust -> cust.netBalance < 0 }.sumOf { cust -> -cust.netBalance }
         val netTotal = totalGet - totalGive
 
-        val filteredList = customers.filter {
-            val matchesSearch = it.name.contains(searchQuery, ignoreCase = true) ||
-                    it.phone.contains(searchQuery)
+        val filteredList = customers.filter { cust ->
+            val matchesSearch = cust.name.contains(searchQuery, ignoreCase = true) ||
+                    cust.phone.contains(searchQuery)
             val matchesFilter = when (filterMode) {
-                "GET" -> it.netBalance > 0
-                "GIVE" -> it.netBalance < 0
+                "GET" -> cust.netBalance > 0
+                "GIVE" -> cust.netBalance < 0
                 else -> true
             }
             matchesSearch && matchesFilter
@@ -150,7 +150,7 @@ fun KhataProApp() {
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                "Khata Pro",
+                                text = "Khata Pro",
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
                             )
@@ -165,7 +165,7 @@ fun KhataProApp() {
                     containerColor = Color(0xFF0F4C81),
                     contentColor = Color.White,
                     icon = { Icon(Icons.Default.PersonAdd, contentDescription = null) },
-                    text = { Text("নতুন কাস্টমার", fontWeight = FontWeight.Bold) }
+                    text = { Text(text = "নতুন কাস্টমার", fontWeight = FontWeight.Bold) }
                 )
             }
         ) { padding ->
@@ -198,10 +198,10 @@ fun KhataProApp() {
                                 horizontalArrangement = Arrangement.SpaceEvenly
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("মোট পাবো (Receivable)", fontSize = 12.sp, color = Color.Gray)
+                                    Text(text = "মোট পাবো (Receivable)", fontSize = 12.sp, color = Color.Gray)
                                     Spacer(Modifier.height(4.dp))
                                     Text(
-                                        "₹ ${String.format("%.0f", totalGet)}",
+                                        text = "₹ ${String.format("%.0f", totalGet)}",
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF10B981)
@@ -214,10 +214,10 @@ fun KhataProApp() {
                                         .background(Color.LightGray)
                                 )
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("মোট দিতে হবে (Payable)", fontSize = 12.sp, color = Color.Gray)
+                                    Text(text = "মোট দিতে হবে (Payable)", fontSize = 12.sp, color = Color.Gray)
                                     Spacer(Modifier.height(4.dp))
                                     Text(
-                                        "₹ ${String.format("%.0f", totalGive)}",
+                                        text = "₹ ${String.format("%.0f", totalGive)}",
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFFEF4444)
@@ -229,5 +229,4 @@ fun KhataProApp() {
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("নিট ব্যালেন্স (Net Balance):", fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                Text(
+                                Text(text = "নিট ব্যালেন্স (Net Balance):", fontSize = 13.sp, fontWeight = FontWeight.Medium)
