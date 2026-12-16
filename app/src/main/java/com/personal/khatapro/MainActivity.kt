@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -58,7 +57,7 @@ data class Customer(
     val name: String,
     val phone: String,
     val photoPath: String? = null,
-    val transactions: List<Transaction> = emptyList()
+    val transactions: Array<Transaction> = emptyArray()
 ) {
     val netBalance: Double
         get() = transactions.sumOf { tx -> if (!tx.isReceipt) tx.amount else -tx.amount }
@@ -91,9 +90,9 @@ fun KhataProApp() {
     var searchQuery by remember { mutableStateOf("") }
     var filterMode by remember { mutableStateOf("ALL") }
 
-    fun updateCustomers(newList: List<Customer>) {
-        customers = newList
-        saveCustomers(context, newList)
+    fun updateCustomers(newArray: Array<Customer>) {
+        customers = newArray
+        saveCustomers(context, newArray)
     }
 
     val selectedCustomer = customers.find { cust -> cust.id == selectedCustomerId }
@@ -112,13 +111,13 @@ fun KhataProApp() {
                 )
                 val updated = customers.map { cust ->
                     if (cust.id == selectedCustomer.id) {
-                        cust.copy(transactions = listOf(newTx) + cust.transactions)
+                        cust.copy(transactions = arrayOf(newTx) + cust.transactions)
                     } else cust
-                }
+                }.toTypedArray()
                 updateCustomers(updated)
             },
             onDeleteCustomer = {
-                updateCustomers(customers.filter { cust -> cust.id != selectedCustomer.id })
+                updateCustomers(customers.filter { cust -> cust.id != selectedCustomer.id }.toTypedArray())
                 selectedCustomerId = null
             }
         )
